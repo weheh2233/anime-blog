@@ -1,0 +1,276 @@
+---
+title: asyncio入门
+description: 主线：一个异步函数，在主函数里 await 它——这中间到底发生了什么。 先记住两个概念：coroutine 和 task。
+author: Kira
+publishDate: 2026-12-04
+zone: 编程
+tags:
+  - Python
+draft: false
+pinned: false
+---
+# asyncio 笔记：coroutine、task 与 await
+
+> 主线：一个异步函数，在主函数里 await 它——这中间到底发生了什么。
+先记住两个概念：**coroutine** 和 **task**。
+
+---
+
+## 1. 两个基本概念
+
+### coroutine（协程对象）
+
+- `async def` 定义的是**协程函数**；调用它**一行代码都不会执行**，只返回一个 coroutine 对象。
+- 可以理解为：**一段封装好的、还没执行的代码**。更准确地说，是一个能随时暂停/恢复的状态机，暂停时连局部变量都原样保留。
+- 它是**惰性**的：没人驱动，就永远不会跑。
+
+```python
+async def work():
+    print("running")
+
+w = work()        # 什么都不打印
+print(w)          # <coroutine object work at 0x...>
+```
+
+### task（任务）
+
+- task 是协程的**外壳 + 调度凭证**：它把协程注册进事件循环，循环会反复推进它，直到跑完。
+- 可以理解为：**马上要放进事件循环、会被自动推进的一项任务**。
+- 关键区别：coroutine 是**静态的**代码块；task 是**动态的**、被循环管理的东西。
+
+```python
+t = asyncio.create_task(work())   # 此刻就排队进事件循环
+```
+
+> 补充：`asyncio.run(main())` 干的事就是——建一个事件循环，把 `main()` 包成 task，跑完、关循环。
+
+---
+
+## 2. await 一个协程时，到底发生了什么
+
+你原来的理解有三条，逐条对一下：
+
+### ① "把它变成 task" —— ❌ 不准确
+
+- 普通 `await coro` **不会**创建新 task。
+- 它是**内联驱动**：在**当前 task** 里直接把协程推进到完成（或它自己的下一个 await）。
+- 真正把协程变成 task 的只有三个入口：
+  - `asyncio.create_task(coro)`
+  - `asyncio.gather(coro1, coro2, ...)`（内部逐个 `ensure_future`）
+  - `asyncio.run(coro)`
+- 一个近似正确的说法：`await coro` 是把它**并入**当前 task 执行，而不是**新建**一个 task。
+
+### ② "建立依赖关系，做完一个才能做另一个" —— ⚠️ 对了一半
+
+- await 确实建立了「**完成依赖**」：await 那行**之后的代码**，必须等被等待的东西完成后才继续。
+- 但要注意它约束的是**当前函数（当前 task）的后续代码**，不是"别人不许先跑"。
+- 分两种情形：
+
+```python
+await coro     # 当前 task 暂停，coro 在同一个 task 里被推进 → 与你串行
+await task     # 当前 task 暂停并把控制权还给循环，那个 task 可以并行推进
+```
+
+{% table %}
+- 写法
+- 同一个 task 内？
+- 会开新 task？
+- 期间能并发？
+---
+- `await coro`
+- 是（内联）
+- 否
+- 只可能运行**循环里已有的其他** task，它和你本人是串行的
+---
+- `await task`
+- 否
+- task 早就建好了
+- 是，那个 task 在这段时间并行跑
+{% /table %}
+
+**核心纠偏：await 一个协程 ≠ 把它变成 task；await 一个 task 才是"等另一个任务"。**
+
+### ③ "把执行完的返回值接到变量上" —— ✅ 对
+
+```python
+result = await work()   # work 里 return 的值 → result
+```
+
+- await 表达式的值 = 被等待对象完成时的返回值/结果。
+- 相当于"牵了一条线"：完成 → 唤醒 → 值落进变量。
+
+---
+
+## 3. 为什么两个顺序 await 本质上是串行的
+
+```python
+async def main():
+    await func1()   # 假设耗时 2 秒
+    await func2()   # 假设耗时 2 秒
+```
+
+时间线：
+
+```text
+0s ── func1 跑 2s ──> 2s ── func2 跑 2s ──> 4s
+总耗时 = 2 + 2 = 4s
+```
+
+- 第一行 await 时，`main` 这个 task 整个停在 `func1` 上；
+- 执行流根本走不到第二行——`func2()` 这个协程对象**连创建都还没发生**（要等第一行完成、走到第二行时才创建）；
+- 所以它们只能一个接一个。你的原话「先注册函数一，才轮到第二行注册函数二」——顺序感是对的，串行的结论也就由此而来。
+
+> 记住：**`await` 不是并发开关**。它只是"在这里停下来等它跑完"。
+
+---
+
+## 4. 想真正并发：create_task 或 gather
+
+### 4.1 create_task：先点火，再统一等结果
+
+```python
+async def main():
+    t1 = asyncio.create_task(func1())   # 立刻排队，开始跑
+    t2 = asyncio.create_task(func2())   # 立刻排队，开始跑
+    await t1                            # 只是"等结果"，不是"现在才开跑"
+    await t2
+```
+
+时间线：
+
+```text
+0s ─┬─ func1 跑 2s ─┐
+    └─ func2 跑 2s ─┴─> 2s 全部完成
+总耗时 ≈ 2s
+```
+
+- `create_task` 的瞬间，协程就被包成 task 排进事件循环，**不等 await 它也会跑**；
+- 后面的 `await` 只是收结果。
+
+### 4.2 gather：批量写法
+
+```python
+results = await asyncio.gather(func1(), func2())
+```
+
+- 等价于：对每个参数 `create_task`，然后等**全部**完成；
+- 返回值按**参数顺序**组成列表，与谁先完成无关；
+- 本质和"写多个 create_task 再逐个 await"一样，只是更省事；
+- 新代码（3.11+）也可以用 `asyncio.TaskGroup`：任一子任务失败会取消其余任务。
+
+### 4.3 三种写法对比（func1、func2 各 2 秒）
+
+{% table %}
+- 写法
+- 并发
+- 总耗时
+- 备注
+---
+- `await func1(); await func2()`
+- 否
+- ≈ 4s
+- 串行
+---
+- `create_task` × 2 + `await`
+- 是
+- ≈ 2s
+- 记得保存引用
+---
+- `gather(func1(), func2())`
+- 是
+- ≈ 2s
+- 最常用
+{% /table %}
+
+---
+
+## 5. 一张表自测
+
+{% table %}
+- 问题
+- 答案
+---
+- coroutine 是什么
+- 还没执行、等着被驱动的代码（惰性状态机）
+---
+- task 是什么
+- 已进事件循环、会被自动推进的协程外壳
+---
+- `await coro` 干了什么
+- 并入当前 task，就地驱动并等完成，返回值给变量
+---
+- `await task` 干了什么
+- 当前 task 挂起让出控制权，等另一个 task 完成
+---
+- 顺序 await 会并发吗
+- 不会，总耗时相加
+---
+- 怎么并发
+- `create_task` / `gather` / `TaskGroup`
+---
+- 谁把 coroutine 变成 task
+- `create_task`、`gather`、`asyncio.run`——**不是 await**
+{% /table %}
+
+---
+
+## 6. 易错点
+
+{% table %}
+- \#
+- 坑
+- 后果
+---
+- 1
+- 以为 `await coro` 会自动并发
+- 实际串行，总耗时相加
+---
+- 2
+- `create_task` 后不保存引用
+- task 可能被 GC，`Task was destroyed but it is pending`
+---
+- 3
+- 在 `async def` 里用 `time.sleep` / `requests` 等同步阻塞调用
+- **整个事件循环冻结**，所有 task 一起停
+---
+- 4
+- `gather` 有异常
+- 默认第一个异常立即抛出，其余任务不会被自动取消
+---
+- 5
+- 忘写 `await` 直接用 `coro()`
+- `RuntimeWarning: coroutine ... was never awaited`，代码没跑
+---
+- 6
+- 在已有事件循环里再调 `asyncio.run`
+- `RuntimeError: asyncio.run() cannot be called from a running event loop`
+{% /table %}
+
+---
+
+## 7. 动手验证（各 2 秒的 sleep：`await asyncio.sleep(2)`）
+
+1. **串行版**：`await func1(); await func2()` → 计时约 4 秒
+1. **create\_task 版**：两个 `create_task` 后再 `await` → 约 2 秒
+1. **gather 版**：`await asyncio.gather(func1(), func2())` → 约 2 秒
+1. **反例版**：把 `func1` 里的 `asyncio.sleep` 换成 `time.sleep` → 两者都变慢且事件循环卡死
+
+```python
+import asyncio, time
+T0 = time.perf_counter()
+def log(*a): print(f"{time.perf_counter()-T0:5.2f}s", *a)
+```
+
+---
+
+## 8. 一图记住
+
+```text
+coroutine ──create_task / gather / run──> task ──排队进──> event loop
+   │                                                       │
+   └──────── await（内联驱动，不开新 task）◄───────────────┘
+                                                           │
+                     await task（挂起当前，等另一个）─────────┘
+```
+
+**一句话：await 管"等"，create\_task 管"开始跑"。想并发，先把多个 task 扔进循环，再等。**
