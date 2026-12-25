@@ -1,42 +1,99 @@
 ---
 // <!-- Lucian UX/UI Prompt #421 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#421 -->
-const logos = [
-  { name: 'IntelliJ IDEA', icon: '/icons/toolchain/intellij-idea.svg' },
-  { name: 'VS Code', icon: '/icons/toolchain/vscode.svg' },
-  { name: 'ChatGPT', icon: '/icons/toolchain/openai.svg' },
-  { name: 'Claude', icon: '/icons/toolchain/anthropic.svg' },
-  { name: 'Node.js', icon: '/icons/toolchain/nodejs.svg' },
-  { name: 'Git', icon: '/icons/toolchain/git.svg' },
-  { name: 'GitHub', icon: '/icons/toolchain/github.svg' },
-  { name: 'Docker', icon: '/icons/toolchain/docker.svg' },
-  { name: 'Python', icon: '/icons/toolchain/python.svg' },
-  { name: 'React', icon: '/icons/toolchain/react.svg' },
-  { name: 'Astro', icon: '/icons/toolchain/astro.svg' },
-  { name: 'PostgreSQL', icon: '/icons/toolchain/postgresql.svg' }
-];
+const rows = [
+  {
+    label: '开发环境与桌面工具',
+    logos: [
+      ['IntelliJ IDEA', 'intellij-idea.svg'],
+      ['PyCharm', 'pycharm.svg'],
+      ['VS Code', 'vscode.svg'],
+      ['Cursor', 'cursor.svg'],
+      ['WebStorm', 'webstorm.svg'],
+      ['DataGrip', 'datagrip.svg'],
+      ['Navicat', 'navicat.png'],
+      ['DBeaver', 'dbeaver.svg'],
+      ['HBuilderX', 'hbuilderx.png'],
+      ['Android Studio', 'androidstudio.svg'],
+      ['Visual Studio', 'visual-studio.svg'],
+      ['GoLand', 'goland.svg'],
+      ['Neovim', 'neovim.svg'],
+      ['Jupyter', 'jupyter.svg'],
+      ['Photoshop', 'photoshop.svg'],
+      ['Obsidian', 'obsidian.svg'],
+    ],
+  },
+  {
+    label: 'AI 助手、接口调试与工程工具',
+    logos: [
+      ['ChatGPT', 'openai.svg'],
+      ['Claude', 'claude.svg'],
+      ['Gemini', 'gemini.svg'],
+      ['DeepSeek', 'deepseek.svg'],
+      ['Qwen', 'qwen.svg'],
+      ['WorkBuddy', 'workbuddy.svg'],
+      ['GitHub Copilot', 'github-copilot.svg'],
+      ['Ollama', 'ollama.svg'],
+      ['Apifox', 'apifox.png'],
+      ['Postman', 'postman.svg'],
+      ['Swagger', 'swagger.svg'],
+      ['GitHub', 'github.svg'],
+      ['GitLab', 'gitlab.svg'],
+      ['Jenkins', 'jenkins.svg'],
+      ['Windows Terminal', 'windows-terminal.png'],
+      ['PowerShell', 'powershell.svg'],
+    ],
+  },
+  {
+    label: '编程语言、框架与基础设施',
+    logos: [
+      ['Python', 'python.svg'],
+      ['FastAPI', 'fastapi.svg'],
+      ['LangChain', 'langchain.svg'],
+      ['LangGraph', 'langgraph.svg'],
+      ['Celery', 'celery.svg'],
+      ['Java', 'java.svg'],
+      ['Spring Boot', 'springboot.svg'],
+      ['MySQL', 'mysql.svg'],
+      ['PostgreSQL', 'postgresql.svg'],
+      ['Redis', 'redis.svg'],
+      ['Node.js', 'nodejs.svg'],
+      ['React', 'react.svg'],
+      ['Astro', 'astro.svg'],
+      ['Git', 'git.svg'],
+      ['Docker', 'docker.svg'],
+      ['NGINX', 'nginx.svg'],
+    ],
+  },
+] as const;
+
+const monochrome = new Set([
+  'cursor.svg', 'openai.svg', 'github.svg', 'github-copilot.svg',
+  'ollama.svg', 'langchain.svg', 'langgraph.svg',
+]);
 ---
 
 <section class="u421" aria-label="常用技术工具">
-  <div class="u421-mq" data-tech-marquee>
-    <div class="u421-tr">
-      <ul aria-label="常用技术工具">
-        {logos.map((logo) => (
-          <li class="u421-lg">
-            <img class="u421-brand-icon" src={logo.icon} alt="" loading="eager" />
-            <span>{logo.name}</span>
-          </li>
+  {rows.map(({ label, logos }, index) => (
+    <div class="u421-mq" data-tech-marquee data-reverse={index % 2 === 1 ? 'true' : undefined}>
+      <div class="u421-tr">
+        {[false, true].map((copy) => (
+          <ul aria-label={copy ? undefined : label} aria-hidden={copy || undefined}>
+            {logos.map(([name, file]) => (
+              <li class="u421-lg">
+                <img
+                  class:list={['u421-brand-icon', { 'u421-mono': monochrome.has(file) }]}
+                  src={`/icons/toolchain/${file}`}
+                  alt=""
+                  fetchpriority="low"
+                />
+                <span>{name}</span>
+              </li>
+            ))}
+          </ul>
         ))}
-      </ul>
-      <ul aria-hidden="true">
-        {logos.map((logo) => (
-          <li class="u421-lg">
-            <img class="u421-brand-icon" src={logo.icon} alt="" loading="eager" />
-            <span>{logo.name}</span>
-          </li>
-        ))}
-      </ul>
+      </div>
     </div>
-  </div>
+  ))}
 </section>
 
 <style>
@@ -56,7 +113,9 @@ const logos = [
     --ux-accent: var(--blog-accent);
     position: relative;
     width: min(100%, 1500px);
-    min-height: 88px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: .45rem;
     margin: 0 auto 1.25rem;
     padding: .65rem clamp(1rem, 3vw, 2.5rem);
     overflow: hidden;
@@ -92,7 +151,7 @@ const logos = [
     align-items: center;
     gap: .48rem;
     height: 3.2rem;
-    color: var(--ux-ink-2);
+    color: color-mix(in srgb, var(--ux-ink) 70%, var(--ux-ink-2));
     white-space: nowrap;
     opacity: .78;
     transition: opacity .35s cubic-bezier(.2,.8,.2,1), color .35s, transform .45s cubic-bezier(.34,1.45,.64,1);
@@ -118,6 +177,14 @@ const logos = [
     transition: transform .45s cubic-bezier(.34,1.45,.64,1);
   }
 
+  :global(.dark) .u421-mono {
+    filter: brightness(0) invert(1);
+  }
+
+  :global(.dark) .u421-brand-icon:is([src$="/mysql.svg"], [src$="/celery.svg"]) {
+    filter: brightness(1.8);
+  }
+
   .u421-mq .u421-lg:hover .u421-brand-icon,
   .u421-mq .u421-lg:focus-visible .u421-brand-icon {
     transform: scale(1.08);
@@ -132,7 +199,6 @@ const logos = [
 
   @media (max-width: 640px) {
     .u421 {
-      min-height: 94px;
       margin-bottom: .75rem;
       padding: .8rem .7rem;
       border-radius: 0;
@@ -149,6 +215,20 @@ const logos = [
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .u421-mq {
+      overflow-x: auto;
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+
+    .u421-tr ul[aria-hidden="true"] {
+      display: none;
+    }
+
+    .u421-tr ul {
+      padding: 0;
+    }
+
     .u421 *,
     .u421 *::before,
     .u421 *::after {
@@ -177,6 +257,7 @@ const logos = [
         if (!root || !track || !firstList) return;
 
         const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const reverse = marquee.dataset.reverse === 'true';
         let x = 0;
         let speed = 26;
         let targetSpeed = 26;
@@ -185,7 +266,7 @@ const logos = [
         let frameId = 0;
 
         const measure = () => {
-          half = firstList.offsetWidth;
+          half = firstList.getBoundingClientRect().width;
         };
 
         const stop = () => {
@@ -198,14 +279,21 @@ const logos = [
 
         marquee.addEventListener('pointerenter', stop);
         marquee.addEventListener('pointerleave', resume);
-        window.addEventListener('resize', measure, { passive: true });
-        reduceMotion.addEventListener?.('change', () => {
+        const observer = new ResizeObserver(measure);
+        observer.observe(firstList);
+        const syncMotion = () => {
           if (reduceMotion.matches) {
+            cancelAnimationFrame(frameId);
+            frameId = 0;
+            marquee.tabIndex = 0;
             track.style.transform = 'translate3d(0, 0, 0)';
           } else if (!frameId) {
+            marquee.removeAttribute('tabindex');
+            marquee.scrollLeft = 0;
+            last = 0;
             frameId = requestAnimationFrame(frame);
           }
-        });
+        };
 
         const frame = (now: number) => {
           if (!root.isConnected) return;
@@ -216,12 +304,19 @@ const logos = [
           speed += (targetSpeed - speed) * Math.min(1, dt * 3.2);
           x -= speed * dt;
           if (half && x <= -half) x += half;
-          track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+          const offset = reverse ? -half - x : x;
+          track.style.transform = `translate3d(${offset.toFixed(2)}px, 0, 0)`;
           frameId = requestAnimationFrame(frame);
         };
 
         measure();
-        if (!reduceMotion.matches) frameId = requestAnimationFrame(frame);
+        syncMotion();
+        reduceMotion.addEventListener('change', syncMotion);
+        document.addEventListener('astro:before-swap', () => {
+          cancelAnimationFrame(frameId);
+          observer.disconnect();
+          reduceMotion.removeEventListener('change', syncMotion);
+        }, { once: true });
       });
     };
 
