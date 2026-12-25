@@ -1,0 +1,231 @@
+---
+// <!-- Lucian UX/UI Prompt #421 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#421 -->
+const logos = [
+  { name: 'IntelliJ IDEA', icon: '/icons/toolchain/intellij-idea.svg' },
+  { name: 'VS Code', icon: '/icons/toolchain/vscode.svg' },
+  { name: 'ChatGPT', icon: '/icons/toolchain/openai.svg' },
+  { name: 'Claude', icon: '/icons/toolchain/anthropic.svg' },
+  { name: 'Node.js', icon: '/icons/toolchain/nodejs.svg' },
+  { name: 'Git', icon: '/icons/toolchain/git.svg' },
+  { name: 'GitHub', icon: '/icons/toolchain/github.svg' },
+  { name: 'Docker', icon: '/icons/toolchain/docker.svg' },
+  { name: 'Python', icon: '/icons/toolchain/python.svg' },
+  { name: 'React', icon: '/icons/toolchain/react.svg' },
+  { name: 'Astro', icon: '/icons/toolchain/astro.svg' },
+  { name: 'PostgreSQL', icon: '/icons/toolchain/postgresql.svg' }
+];
+---
+
+<section class="u421" aria-label="常用技术工具">
+  <div class="u421-mq" data-tech-marquee>
+    <div class="u421-tr">
+      <ul aria-label="常用技术工具">
+        {logos.map((logo) => (
+          <li class="u421-lg">
+            <img class="u421-brand-icon" src={logo.icon} alt="" loading="eager" />
+            <span>{logo.name}</span>
+          </li>
+        ))}
+      </ul>
+      <ul aria-hidden="true">
+        {logos.map((logo) => (
+          <li class="u421-lg">
+            <img class="u421-brand-icon" src={logo.icon} alt="" loading="eager" />
+            <span>{logo.name}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .u421,
+  .u421 *,
+  .u421 *::before,
+  .u421 *::after {
+    box-sizing: border-box;
+  }
+
+  .u421 {
+    --ux-page: var(--blog-bg);
+    --ux-surface: var(--blog-surface);
+    --ux-ink: var(--blog-text-primary);
+    --ux-ink-2: var(--blog-text-secondary);
+    --ux-ink-3: var(--blog-text-tertiary);
+    --ux-accent: var(--blog-accent);
+    position: relative;
+    width: min(100%, 1500px);
+    min-height: 88px;
+    margin: 0 auto 1.25rem;
+    padding: .65rem clamp(1rem, 3vw, 2.5rem);
+    overflow: hidden;
+    color: var(--ux-ink);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .u421-mq {
+    align-self: stretch;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  }
+
+  .u421-tr {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .u421-tr ul {
+    display: flex;
+    gap: clamp(1.45rem, 3vw, 3rem);
+    margin: 0;
+    padding: 0 1.5rem;
+    list-style: none;
+  }
+
+  .u421-lg {
+    display: flex;
+    align-items: center;
+    gap: .48rem;
+    height: 3.2rem;
+    color: var(--ux-ink-2);
+    white-space: nowrap;
+    opacity: .78;
+    transition: opacity .35s cubic-bezier(.2,.8,.2,1), color .35s, transform .45s cubic-bezier(.34,1.45,.64,1);
+  }
+
+  .u421-mq:hover .u421-lg {
+    opacity: .3;
+  }
+
+  .u421-mq .u421-lg:hover,
+  .u421-mq .u421-lg:focus-visible {
+    color: var(--ux-ink);
+    opacity: 1;
+    transform: scale(1.07);
+  }
+
+  .u421-brand-icon {
+    display: block;
+    flex: none;
+    width: 1.7rem;
+    height: 1.7rem;
+    object-fit: contain;
+    transition: transform .45s cubic-bezier(.34,1.45,.64,1);
+  }
+
+  .u421-mq .u421-lg:hover .u421-brand-icon,
+  .u421-mq .u421-lg:focus-visible .u421-brand-icon {
+    transform: scale(1.08);
+  }
+
+  .u421-lg > span:last-child {
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+
+  @media (max-width: 640px) {
+    .u421 {
+      min-height: 94px;
+      margin-bottom: .75rem;
+      padding: .8rem .7rem;
+      border-radius: 0;
+    }
+
+    .u421-tr ul {
+      gap: 1.25rem;
+      padding: 0 1.1rem;
+    }
+
+    .u421-lg {
+      height: 2.9rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .u421 *,
+    .u421 *::before,
+    .u421 *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .u421-tr {
+      transform: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const initTechMarquees = () => {
+      document.querySelectorAll<HTMLElement>('[data-tech-marquee]').forEach((marquee) => {
+        if (marquee.dataset.bound === 'true') return;
+        marquee.dataset.bound = 'true';
+
+        const root = marquee.closest<HTMLElement>('.u421');
+        const track = marquee.querySelector<HTMLElement>('.u421-tr');
+        const firstList = track?.firstElementChild as HTMLElement | null;
+        if (!root || !track || !firstList) return;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let x = 0;
+        let speed = 26;
+        let targetSpeed = 26;
+        let half = 0;
+        let last = 0;
+        let frameId = 0;
+
+        const measure = () => {
+          half = firstList.offsetWidth;
+        };
+
+        const stop = () => {
+          targetSpeed = 0;
+        };
+
+        const resume = () => {
+          targetSpeed = 26;
+        };
+
+        marquee.addEventListener('pointerenter', stop);
+        marquee.addEventListener('pointerleave', resume);
+        window.addEventListener('resize', measure, { passive: true });
+        reduceMotion.addEventListener?.('change', () => {
+          if (reduceMotion.matches) {
+            track.style.transform = 'translate3d(0, 0, 0)';
+          } else if (!frameId) {
+            frameId = requestAnimationFrame(frame);
+          }
+        });
+
+        const frame = (now: number) => {
+          if (!root.isConnected) return;
+          if (reduceMotion.matches) return;
+          const dt = last ? Math.min(.05, (now - last) / 1000) : 0;
+          last = now;
+          if (!half) measure();
+          speed += (targetSpeed - speed) * Math.min(1, dt * 3.2);
+          x -= speed * dt;
+          if (half && x <= -half) x += half;
+          track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+          frameId = requestAnimationFrame(frame);
+        };
+
+        measure();
+        if (!reduceMotion.matches) frameId = requestAnimationFrame(frame);
+      });
+    };
+
+    initTechMarquees();
+    document.addEventListener('astro:page-load', initTechMarquees);
+  })();
+</script>

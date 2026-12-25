@@ -8,17 +8,9 @@ import SearchModal from '../components/SearchModal.astro';
 import MouseTrail from '../components/MouseTrail.astro';
 import GlobalPomodoroNotifier from '../components/GlobalPomodoroNotifier';
 import LocalMusicRuntime from '../components/LocalMusicRuntime.astro';
+import AuroraBackground from '../components/AuroraBackground.astro';
 import { SITE } from '../consts';
-import { backgroundImages } from '../lib/siteSettings';
 import { ClientRouter } from 'astro:transitions';
-
-// 背景图随机池 — 往 src/assets/bg/ 丢图即可自动加入
-const bgPool = Object.values(
-  import.meta.glob<{ default: import('astro').ImageMetadata }>('../assets/bg/*.{webp,jpg,png}', { eager: true })
-).map(m => m.default.src);
-
-// Keystatic 后台自定义背景图
-bgPool.push(...backgroundImages);
 
 interface Props {
   title: string;
@@ -28,6 +20,11 @@ interface Props {
 }
 
 const { title, description, hideSidebar, showToc } = Astro.props;
+const isHomePage = Astro.url.pathname === '/';
+const fontStyles = 'https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap';
+const sidebarStyle = isHomePage
+  ? 'right: clamp(16px, 2vw, 40px); width: var(--blog-sidebar-w); top: calc(var(--blog-header-h) + 24px); max-height: calc(100vh - var(--blog-header-h) - 48px); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, visibility 0s linear .35s;'
+  : 'right: clamp(16px, 2vw, 40px); width: var(--blog-sidebar-w); top: calc(var(--blog-header-h) + 24px); max-height: calc(100vh - var(--blog-header-h) - 48px);';
 ---
 
 <!doctype html>
@@ -48,7 +45,8 @@ const { title, description, hideSidebar, showToc } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet" />
+    <link href={fontStyles} rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href={fontStyles} rel="stylesheet" /></noscript>
     <ClientRouter />
     <title>{title} | {SITE.title}</title>
     <meta name="astro-view-transitions-enabled" content="true" />
@@ -59,33 +57,22 @@ const { title, description, hideSidebar, showToc } = Astro.props;
       window.__isHardReload = window.__pageLoads === 1;
     </script>
 
-    <!-- 随机背景图：每次刷新换一张 -->
-    <script type="application/json" id="bg-pool" set:html={JSON.stringify(bgPool)}></script>
-    <script is:inline>
-      (function() {
-        var pool = JSON.parse(document.getElementById('bg-pool').textContent);
-        if (pool.length > 0) {
-          document.documentElement.style.setProperty(
-            '--blog-bg-image',
-            'url(' + pool[Math.floor(Math.random() * pool.length)] + ')'
-          );
-        }
-      })();
-    </script>
   </head>
   <body>
     <LocalMusicRuntime />
     <SplashScreen />
-    <SearchModal />
-    <MouseTrail />
-    <GlobalPomodoroNotifier client:load />
-    <Header />
+    <AuroraBackground />
+    <div class="site-content">
+      <SearchModal />
+      <MouseTrail />
+      <GlobalPomodoroNotifier client:load />
+      <Header />
 
-    <!-- 主内容区 -->
-    <div class="flex-1 pt-[var(--blog-header-h)] flex" transition:animate="slide">
-      <div class="mx-auto w-full px-4 md:px-8 flex gap-4 py-8" style="max-width: 1500px;">
-        {showToc && (
-          <aside class="hidden lg:block fixed overflow-y-auto" style="min-width: 180px; width: 200px; top: calc(var(--blog-header-h) + 24px); max-height: calc(100vh - var(--blog-header-h) - 48px); left: max(calc((100% - 1500px) / 2 + 0.5rem), 0.5rem);">
+      <!-- 主内容区 -->
+      <div class="flex-1 pt-[var(--blog-header-h)] flex" transition:animate="slide">
+        <div class="mx-auto w-full px-4 md:px-8 flex gap-4 py-8" style="max-width: 1500px;">
+          {showToc && (
+            <aside class="hidden lg:block fixed overflow-y-auto" style="min-width: 180px; width: 200px; top: calc(var(--blog-header-h) + 24px); max-height: calc(100vh - var(--blog-header-h) - 48px); left: max(calc((100% - 1500px) / 2 + 0.5rem), 0.5rem);">
             <div style="background: var(--blog-surface); border: 1px solid var(--blog-border); border-radius: var(--blog-radius-lg); padding: 0.875rem 0.75rem;" data-pagefind-ignore>
               <h3 class="text-xs font-semibold mb-3 tracking-wider" style="color: var(--blog-text-tertiary);">📖 目录</h3>
               <nav id="article-toc" class="toc-tree"></nav>
@@ -239,21 +226,26 @@ const { title, description, hideSidebar, showToc } = Astro.props;
               })();
             </script>
           </aside>
-        )}
+          )}
 
-        <main class="flex-1 min-w-0">
-          <slot />
-        </main>
+          <main class="flex-1 min-w-0">
+            <slot />
+          </main>
 
-        {!hideSidebar && !showToc && (
-          <aside class="hidden lg:block shrink-0 self-start sticky overflow-y-auto" style="width: var(--blog-sidebar-w); top: calc(var(--blog-header-h) + 24px); max-height: calc(100vh - var(--blog-header-h) - 48px);">
-            <Sidebar />
-          </aside>
-        )}
+          {!hideSidebar && !showToc && (
+            <aside
+              class="hidden min-[1920px]:block fixed z-40 overflow-y-auto"
+              data-home-sidebar={isHomePage ? 'pending' : 'ready'}
+              style={sidebarStyle}
+            >
+              <Sidebar />
+            </aside>
+          )}
+        </div>
       </div>
-    </div>
 
-    <Footer />
+      <Footer />
+    </div>
 
     <!-- 不蒜子统计 -->
     <script is:inline defer src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
@@ -314,6 +306,49 @@ const { title, description, hideSidebar, showToc } = Astro.props;
         window.__splashBlocked = true;
         sessionStorage.setItem('splash_blocked', '1');
       });
+    </script>
+
+    <script is:inline>
+      (function() {
+        var cleanupKey = '__animeBlogHomeSidebarCleanup';
+        if (typeof window[cleanupKey] === 'function') window[cleanupKey]();
+
+        var sidebars = document.querySelectorAll('[data-home-sidebar]');
+        var home = document.getElementById('home-content');
+        if (!sidebars.length) return;
+
+        function setVisible(visible) {
+          sidebars.forEach(function(sidebar) {
+            if (visible) {
+              sidebar.style.opacity = '1';
+              sidebar.style.visibility = 'visible';
+              sidebar.style.pointerEvents = 'auto';
+            } else {
+              sidebar.style.opacity = '0';
+              sidebar.style.visibility = 'hidden';
+              sidebar.style.pointerEvents = 'none';
+            }
+          });
+        }
+
+        if (!home) {
+          setVisible(true);
+          return;
+        }
+
+        var observer = new IntersectionObserver(function(entries) {
+          if (!entries.some(function(entry) { return entry.isIntersecting; })) return;
+          setVisible(true);
+          observer.disconnect();
+        }, { rootMargin: '0px 0px -32% 0px', threshold: 0.01 });
+        observer.observe(home);
+        setVisible(false);
+
+        window[cleanupKey] = function() {
+          observer.disconnect();
+          window[cleanupKey] = null;
+        };
+      })();
     </script>
   </body>
 </html>

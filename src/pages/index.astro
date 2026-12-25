@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HeroSection from '../components/HeroSection.astro';
+import GuideIntro from '../components/GuideIntro.astro';
+import TechToolMarquee from '../components/TechToolMarquee.astro';
 import ZoneFilter from '../components/ZoneFilter.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import ScrollReveal from '../components/ScrollReveal.astro';
@@ -20,9 +22,15 @@ const posts = allPosts.slice(0, 18);
 ---
 
 <BaseLayout title="首页" description={SITE.description}>
-  <HeroSection title={SITE.title} subtitle="记录技术 · 分享生活" showSpiral={true}>
-    {SITE.description}，在这里记录技术、分享生活、聊聊喜欢的作品。
-  </HeroSection>
+  <GuideIntro />
+
+  <div id="home-content">
+    <HeroSection title={SITE.title} subtitle="记录技术 · 分享生活" showSpiral={true}>
+      {SITE.description}，在这里记录技术、分享生活、聊聊喜欢的作品。
+    </HeroSection>
+  </div>
+
+  <TechToolMarquee />
 
   <MemoryRecordCard records={memoryRecords} />
 

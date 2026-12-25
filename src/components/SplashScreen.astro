@@ -1,17 +1,10 @@
 ---
 // 开屏动画：中心放射破碎棱镜
-// 18 片不规则碎片，各自独立图片，玻璃高光
+// 不规则碎片共用一组图片，叠加玻璃高光
 // overlay 由 JS 动态创建，仅在首次硬加载时播放
 // View Transition 时 DOM 中无 overlay 元素，彻底消除闪烁
-import { gallery1, gallery2, gallery3, avatar, heroBanner } from '../lib/imageMap';
-
-const splashImages = [
-  gallery1.src,
-  gallery2.src,
-  gallery3.src,
-  avatar.src,
-  heroBanner.src,
-];
+import { getSplashImages } from '../lib/imageMap';
+const splashImages = await getSplashImages();
 ---
 
 <script is:inline data-images={JSON.stringify(splashImages)}>
@@ -23,6 +16,16 @@ const splashImages = [
   if (sessionStorage.getItem('splash_blocked')) return;
   window.__splashShown = true;
   sessionStorage.setItem('splash_blocked', '1');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var started = performance.now();
+  var IMGS = JSON.parse(document.currentScript.getAttribute('data-images'));
+  var images = IMGS.map(function(src) {
+    var image = new Image();
+    image.fetchPriority = 'high';
+    image.src = src;
+    return image;
+  });
 
   // ========================================================
   //  动态创建 overlay DOM
@@ -59,8 +62,6 @@ const splashImages = [
   var H = window.innerHeight;
   var CX = W / 2, CY = H / 2;
   var MAX_R = Math.max(W, H) * 0.72;
-
-  var IMGS = JSON.parse(document.currentScript.getAttribute('data-images'));
 
   function grng(seed) {
     var s = seed * 16807 + 12345;
@@ -146,7 +147,6 @@ const splashImages = [
 
     var img = document.createElement('div');
     img.className = 'shard-img';
-    img.style.backgroundImage = 'url(' + IMGS[i % IMGS.length] + ')';
 
     var glaze = document.createElement('div');
     glaze.className = 'shard-glaze';
@@ -160,28 +160,48 @@ const splashImages = [
   var shards = stage.querySelectorAll('.shard');
   var DURATION = 5000;
 
-  shards.forEach(function(shard, i) {
-    setTimeout(function() {
-      shard.style.transition = 'all 0.85s cubic-bezier(0.34, 1.56, 0.64, 1)';
-      shard.style.opacity = '1';
-      shard.style.transform = 'translate(0, 0) scale(1)';
-    }, 280 + i * 38);
+  var shardScatterT = 2800;
+  var lastEntry = shardScatterT - 400;
+  var hasImages = false;
+
+  // 每张图只解码一次。慢图缩短错峰间隔和入场时间，不延后散场。
+  images.forEach(function(image, index) {
+    image.decode().then(function() {
+      var elapsed = performance.now() - started;
+      if (!overlay.isConnected || elapsed >= lastEntry) return;
+      hasImages = true;
+      var delay = Math.max(0, 280 - elapsed);
+      var remaining = shardScatterT - elapsed - delay;
+      var enterDuration = Math.min(850, remaining * 0.75);
+      var stagger = Math.min(38, (remaining - enterDuration) / (TOTAL - 1));
+      for (var i = index; i < TOTAL; i += images.length) {
+        var shard = shards[i];
+        shard.querySelector('.shard-img').style.backgroundImage = 'url("' + image.src + '")';
+        shard.style.transition = 'all ' + enterDuration + 'ms cubic-bezier(0.34, 1.56, 0.64, 1) ' + (delay + i * stagger) + 'ms';
+        shard.style.opacity = '1';
+        shard.style.transform = 'translate(0, 0) scale(1)';
+      }
+    }, function() {
+      // 加载失败时保持这一组碎片隐藏。
+    });
   });
 
-  var textDelay = 1800;
   setTimeout(function() {
     centerText.style.transition = 'all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
     centerText.style.opacity = '1';
     centerText.style.transform = 'scale(1)';
-  }, textDelay);
-  setTimeout(function() {
     label.style.opacity = '1';
     label.style.transform = 'translateY(0)';
-  }, textDelay);
+  }, 180);
 
-  var shardScatterT = 2800;
+  // 极慢网络或全部失败时，提前进入正文，避免只看着文字等到第 5 秒。
+  setTimeout(function() {
+    if (!hasImages) dismiss();
+  }, lastEntry);
+
   setTimeout(function() {
     shards.forEach(function(shard, i) {
+      if (!shard.style.opacity) return;
       var a = parseFloat(shard.dataset.dir);
       var d = 180 + Math.random() * 320;
       var dx = Math.cos(a) * d;
@@ -206,14 +226,14 @@ const splashImages = [
     label.style.transform = 'translateY(-10px)';
   }, textFadeT);
 
-  // 动画完成后从 DOM 移除 overlay
-  setTimeout(function() {
-    overlay.classList.remove('playing');
+  function dismiss() {
+    if (!overlay.isConnected) return;
     overlay.classList.add('fade-out');
     setTimeout(function() {
       overlay.remove();
     }, 500);
-  }, DURATION);
+  }
+  setTimeout(dismiss, DURATION - 500);
 })();
 </script>
 

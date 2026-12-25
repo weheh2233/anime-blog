@@ -1,0 +1,394 @@
+<!-- Lucian UX/UI Prompt #319 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#319 -->
+
+<div class="ux u319" aria-label="动态极光背景">
+  <canvas width="72" height="72" aria-hidden="true"></canvas>
+</div>
+<div class="u319-pl" role="group" aria-label="背景配色"></div>
+
+<style>
+  .u319,
+  .u319 *,
+  .u319 *::before,
+  .u319 *::after {
+    box-sizing: border-box;
+  }
+
+  .u319 {
+    --ux-line: var(--blog-border);
+    --ux-shadow-strong: var(--blog-shadow-hover);
+    --ux-accent: var(--blog-accent);
+    --ux-spring: cubic-bezier(.34, 1.45, .64, 1);
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    min-height: 100vh;
+    overflow: hidden;
+    background: var(--blog-bg, #f5f2ed);
+    color: #fff;
+    pointer-events: none;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .u319 :global(.hero-card) {
+    background: rgba(255, 255, 255, .62);
+    border-color: rgba(255, 255, 255, .72);
+  }
+
+  :global(.dark) .u319 {
+    --ux-line: rgba(255, 255, 255, .12);
+    --ux-shadow-strong: rgba(0, 0, 0, .72);
+    --blog-text-primary: #f4f0e8;
+    --blog-text-secondary: rgba(244, 240, 232, .72);
+    --blog-text-tertiary: rgba(244, 240, 232, .42);
+    --blog-accent: #b7a4ff;
+    --blog-surface: rgba(19, 20, 28, .58);
+    --blog-border: rgba(255, 255, 255, .12);
+    background: #050b1f;
+  }
+
+  :global(html:not(.dark)) .u319 canvas {
+    display: none;
+  }
+
+  :global(html:not(.dark)) .u319 {
+    background:
+      linear-gradient(116deg, rgba(232, 244, 237, .98) 0%, rgba(246, 250, 247, .96) 42%, rgba(222, 238, 232, .98) 100%),
+      #e9f3ed;
+  }
+
+  :global(html:not(.dark)) .u319::before,
+  :global(html:not(.dark)) .u319::after {
+    position: absolute;
+    inset: -16%;
+    pointer-events: none;
+    content: '';
+  }
+
+  :global(html:not(.dark)) .u319::before {
+    z-index: 0;
+    background:
+      radial-gradient(74% 48% at 16% 18%, rgba(104, 190, 157, .36), transparent 72%),
+      radial-gradient(68% 46% at 82% 16%, rgba(166, 199, 232, .22), transparent 74%),
+      radial-gradient(72% 54% at 56% 86%, rgba(169, 220, 196, .34), transparent 74%),
+      linear-gradient(116deg, transparent 18%, rgba(242, 255, 247, .52) 46%, transparent 70%);
+    filter: blur(34px) saturate(.82);
+    opacity: .82;
+    transform: translate3d(-2%, 0, 0) scale(1.08);
+    animation: u319-mist-drift 28s ease-in-out infinite alternate;
+  }
+
+  :global(html:not(.dark)) .u319::after {
+    z-index: 1;
+    background:
+      linear-gradient(108deg, rgba(255, 255, 255, .38) 0%, transparent 28%, transparent 58%, rgba(255, 255, 255, .24) 82%, transparent 100%),
+      linear-gradient(154deg, transparent 12%, rgba(185, 220, 222, .14) 36%, transparent 58%),
+      linear-gradient(18deg, transparent 38%, rgba(213, 222, 242, .15) 54%, transparent 72%);
+    filter: blur(3px);
+    mix-blend-mode: soft-light;
+    opacity: .72;
+    transform: translate3d(1%, -1%, 0) scale(1.06);
+    animation: u319-veil-drift 34s ease-in-out infinite alternate;
+  }
+
+  :global(html:not(.dark)) .u319-pl {
+    display: none;
+  }
+
+  :global(.dark) .u319 :global(.hero-card) {
+    background: rgba(19, 20, 28, .58);
+    border-color: rgba(255, 255, 255, .12);
+  }
+
+  .u319 canvas {
+    position: absolute;
+    inset: -8%;
+    z-index: 0;
+    width: 116%;
+    height: 116%;
+    filter: blur(18px) saturate(1.15);
+    pointer-events: none;
+  }
+
+  :global(.dark) .u319 canvas {
+    opacity: .38;
+    filter: blur(24px) saturate(.88);
+  }
+
+  .u319-pl {
+    position: absolute;
+    position: fixed;
+    z-index: 1201;
+    right: 18px;
+    top: calc(var(--blog-header-h) + 16px);
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .12);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
+  :global(.u319-p) {
+    width: 24px;
+    height: 24px;
+    border: 0;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--g);
+    box-shadow: 0 0 0 2px transparent;
+    transition: box-shadow .25s, transform .3s var(--ux-spring);
+  }
+
+  :global(.u319-p[aria-pressed="true"]) {
+    box-shadow: 0 0 0 2px #fff;
+    transform: scale(1.08);
+  }
+
+  :global(.u319-p:focus-visible) {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .u319-pl {
+    pointer-events: auto;
+  }
+
+  @media (max-width: 640px) {
+    .u319-pl {
+      right: 12px;
+      top: calc(var(--blog-header-h) + 12px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .u319,
+    .u319 *,
+    .u319 *::before,
+    .u319 *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+  @keyframes u319-mist-drift {
+    from {
+      transform: translate3d(-2%, 0, 0) scale(1.08);
+    }
+    to {
+      transform: translate3d(3%, 2%, 0) scale(1.12);
+    }
+  }
+
+  @keyframes u319-veil-drift {
+    from {
+      transform: translate3d(1%, -1%, 0) scale(1.06);
+    }
+    to {
+      transform: translate3d(-2%, 2%, 0) scale(1.1);
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    function bootAurora() {
+      if (typeof window.__animeBlogAuroraCleanup === 'function') {
+        window.__animeBlogAuroraCleanup();
+      }
+
+      var root = document.querySelector('.u319');
+      var pl = document.querySelector('.u319-pl');
+      if (!root || !pl) return;
+
+      var cv = root.querySelector('canvas');
+      var cx = cv && cv.getContext('2d');
+      if (!cv || !cx) return;
+
+      var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var DARK_PAL = [
+        ['极光', '#050B1F', ['#00F5A0', '#00D9F5', '#7B61FF', '#24FE41', '#2EC5FF']],
+        ['晚霞', '#1A0B1F', ['#FF6B6B', '#FFD93D', '#FF8E3C', '#C44569', '#F8B500']],
+        ['海洋', '#031926', ['#00A8E8', '#007EA7', '#00F5D4', '#3A86FF', '#80FFDB']]
+      ];
+      var LIGHT_PAL = [
+        ['雾光', '#E8EEF4', ['#8CC8FF', '#B6C4FF', '#9CE8D2', '#A8D8FF', '#C7B6FF']],
+        ['晚霞', '#F4E8E6', ['#FF9A9E', '#FFD6A5', '#F7B2D8', '#FFC6A8', '#D8B4FE']],
+        ['海风', '#E4F1F4', ['#6EC5E9', '#8EDBD0', '#9FC5FF', '#B0E0E6', '#A8DADC']]
+      ];
+      var isDarkTheme = document.documentElement.classList.contains('dark');
+      var PAL = isDarkTheme ? DARK_PAL : LIGHT_PAL;
+      var S = 72;
+
+      function rgb(h) {
+        var n = parseInt(h.slice(1), 16);
+        return [n >> 16 & 255, n >> 8 & 255, n & 255];
+      }
+
+      var col = PAL[0][2].map(rgb);
+      var bg = rgb(PAL[0][1]);
+      var tCol = col.map(function (c) { return c.slice(); });
+      var tBg = bg.slice();
+      var B = [0, 1, 2, 3, 4].map(function (i) {
+        return {
+          bx: 0.2 + (i * 0.37) % 0.7,
+          by: 0.25 + (i * 0.53) % 0.6,
+          r: 0.38 + (i % 3) * 0.08,
+          ph: i * 1.7,
+          sp: 0.18 + i * 0.03
+        };
+      });
+      var ptr = null;
+      var follow = { x: 0.5, y: 0.5 };
+      var raf = 0;
+      var last = 0;
+      var t = 0;
+      var vis = true;
+      var themeObserver;
+      var intersectionObserver;
+
+      function mix(a, b, k) {
+        return [
+          a[0] + (b[0] - a[0]) * k,
+          a[1] + (b[1] - a[1]) * k,
+          a[2] + (b[2] - a[2]) * k
+        ];
+      }
+
+      function draw(now) {
+        cx.globalCompositeOperation = 'source-over';
+        cx.fillStyle = 'rgb(' + bg.map(Math.round).join(',') + ')';
+        cx.fillRect(0, 0, S, S);
+        cx.globalCompositeOperation = 'lighter';
+        B.forEach(function (b, i) {
+          var x = b.bx + Math.sin(now * b.sp + b.ph) * 0.18;
+          var y = b.by + Math.cos(now * b.sp * 0.8 + b.ph * 1.3) * 0.16;
+          if (ptr) {
+            x += (ptr.x - x) * 0.18;
+            y += (ptr.y - y) * 0.18;
+          }
+          if (i === 0) {
+            x = follow.x;
+            y = follow.y;
+          }
+          var c = col[i];
+          var g = cx.createRadialGradient(x * S, y * S, 0, x * S, y * S, b.r * S);
+          g.addColorStop(0, 'rgba(' + c.map(Math.round).join(',') + ',.85)');
+          g.addColorStop(1, 'rgba(' + c.map(Math.round).join(',') + ',0)');
+          cx.fillStyle = g;
+          cx.fillRect(0, 0, S, S);
+        });
+      }
+
+      function frame(now) {
+        raf = 0;
+        if (!root.isConnected || !vis) return;
+        var dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        last = now;
+        t += dt;
+        var k = 1 - Math.pow(0.02, dt);
+        col = col.map(function (c, i) { return mix(c, tCol[i], k); });
+        bg = mix(bg, tBg, k);
+        var aim = ptr || {
+          x: 0.3 + Math.sin(t * 0.21) * 0.15,
+          y: 0.35 + Math.cos(t * 0.17) * 0.12
+        };
+        follow.x += (aim.x - follow.x) * (1 - Math.pow(0.15, dt));
+        follow.y += (aim.y - follow.y) * (1 - Math.pow(0.15, dt));
+        draw(t);
+        raf = requestAnimationFrame(frame);
+      }
+
+      function run() {
+        if (rm) {
+          draw(2);
+          return;
+        }
+        if (!raf && vis) {
+          last = performance.now();
+          raf = requestAnimationFrame(frame);
+        }
+      }
+
+      function applyThemePalette() {
+        var nextDark = document.documentElement.classList.contains('dark');
+        if (nextDark === isDarkTheme) return;
+        isDarkTheme = nextDark;
+        PAL = isDarkTheme ? DARK_PAL : LIGHT_PAL;
+        col = PAL[0][2].map(rgb);
+        bg = rgb(PAL[0][1]);
+        tCol = col.map(function (c) { return c.slice(); });
+        tBg = bg.slice();
+        Array.prototype.forEach.call(pl.children, function (button, i) {
+          button.setAttribute('aria-label', PAL[i][0]);
+          button.style.setProperty('--g', 'linear-gradient(135deg,' + PAL[i][2][0] + ',' + PAL[i][2][2] + ')');
+          button.setAttribute('aria-pressed', String(i === 0));
+        });
+        draw(0);
+      }
+
+      PAL.forEach(function (p, i) {
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'u319-p';
+        button.style.setProperty('--g', 'linear-gradient(135deg,' + p[2][0] + ',' + p[2][2] + ')');
+        button.setAttribute('aria-label', p[0]);
+        button.setAttribute('aria-pressed', String(i === 0));
+        button.addEventListener('click', function () {
+          Array.prototype.forEach.call(pl.children, function (x, k) {
+            x.setAttribute('aria-pressed', String(k === i));
+          });
+          tCol = p[2].map(rgb);
+          tBg = rgb(p[1]);
+          if (rm) {
+            col = tCol.map(function (c) { return c.slice(); });
+            bg = tBg.slice();
+            draw(0);
+          }
+        });
+        pl.appendChild(button);
+      });
+
+      if ('MutationObserver' in window) {
+        themeObserver = new MutationObserver(applyThemePalette);
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      }
+      if ('IntersectionObserver' in window) {
+        intersectionObserver = new IntersectionObserver(function (entries) {
+          vis = entries[0].isIntersecting;
+          run();
+        });
+        intersectionObserver.observe(root);
+      }
+
+      function onPointerMove(e) {
+        ptr = { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight };
+        if (rm) draw(2);
+      }
+      function onBlur() { ptr = null; }
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('blur', onBlur);
+
+      window.__animeBlogAuroraCleanup = function () {
+        if (raf) cancelAnimationFrame(raf);
+        if (themeObserver) themeObserver.disconnect();
+        if (intersectionObserver) intersectionObserver.disconnect();
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('blur', onBlur);
+        pl.replaceChildren();
+        window.__animeBlogAuroraCleanup = null;
+      };
+
+      run();
+    }
+
+    if (!window.__animeBlogAuroraListener) {
+      window.__animeBlogAuroraListener = true;
+      document.addEventListener('astro:page-load', bootAurora);
+    }
+    bootAurora();
+  })();
+</script>

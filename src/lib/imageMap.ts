@@ -1,9 +1,18 @@
 import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import gallery1 from '../assets/images/gallery-1.webp';
 import gallery2 from '../assets/images/gallery-2.webp';
 import gallery3 from '../assets/images/gallery-3.webp';
 import heroBanner from '../assets/images/hero-banner.webp';
 import avatar from '../assets/images/avatar.webp';
+
+/** 开屏和首页轮播共用同一组缩略图，避免首屏重复下载原图。 */
+export function getSplashImages() {
+  return Promise.all([gallery1, gallery2, gallery3, avatar, heroBanner].map(async (src) => {
+    const image = await getImage({ src, width: 800, format: 'webp', quality: 75 });
+    return image.src;
+  }));
+}
 
 const map: Record<string, ImageMetadata> = {
   'gallery-1.jpg': gallery1,

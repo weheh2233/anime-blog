@@ -16,15 +16,11 @@ const {
     '无尽的远方，无穷的人们，都与我有关。',
   ],
 } = Astro.props;
-import { gallery1, gallery2, gallery3, avatar, heroBanner, publicHeroImagePaths } from '../lib/imageMap';
+import { getSplashImages, publicHeroImagePaths } from '../lib/imageMap';
 const totalCards = 12;
 
 const cardImages = [
-  gallery1.src,
-  gallery2.src,
-  gallery3.src,
-  avatar.src,
-  heroBanner.src,
+  ...await getSplashImages(),
   ...publicHeroImagePaths,
 ];
 
@@ -45,7 +41,8 @@ const cardFilters = [
                   class="acrylic-image"
                   src={cardImages[i % cardImages.length]}
                   alt=""
-                  loading="eager"
+                  loading="lazy"
+                  fetchpriority="low"
                   decoding="async"
                   draggable="false"
                   style={cardFilters[i % cardFilters.length] ? `filter: ${cardFilters[i % cardFilters.length]};` : undefined}
