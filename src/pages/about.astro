@@ -1,8 +1,27 @@
 ---
 export const prerender = true;
 
+import mushokuTensei from '../assets/favorites/mushoku-tensei.jpg';
+import steinsGate from '../assets/favorites/steins-gate.jpg';
+import foxSpiritMatchmaker from '../assets/favorites/fox-spirit-matchmaker.jpg';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ScrollReveal from '../components/ScrollReveal.astro';
+
+const techStack = [
+  { area: 'Java 后端', skills: ['Java', 'Spring Boot', 'MyBatis'] },
+  { area: 'Python 后端', skills: ['Python', 'FastAPI', 'Celery'] },
+  { area: 'AI 应用', skills: ['LangChain', 'LangGraph'] },
+  { area: '数据存储', skills: ['MySQL', 'Redis'] },
+  { area: '前端开发', skills: ['JavaScript', 'TypeScript', 'Astro', 'Tailwind CSS'] },
+  { area: '工程与部署', skills: ['Git', 'Linux', 'NGINX'] },
+];
+
+// 封面来源：MyAnimeList 动画条目 39535、9253、31499。
+const favoriteWorks = [
+  { title: '无职转生', cover: mushokuTensei },
+  { title: '命运石之门', cover: steinsGate },
+  { title: '狐妖小红娘', cover: foxSpiritMatchmaker },
+];
 ---
 
 <BaseLayout title="关于" description="关于我和这个博客" hideSidebar>
@@ -22,7 +41,7 @@ import ScrollReveal from '../components/ScrollReveal.astro';
         <div>
           <h2 class="text-xl font-bold mb-2" style="color: var(--blog-text-primary);">你好，我是 Kira 👋</h2>
           <p class="leading-relaxed" style="color: var(--blog-text-secondary);">
-            一个喜欢动漫的 Java 后端开发者。这个博客用来记录技术学习、项目心得，以及分享喜欢的动漫和游戏。
+            我用 Java 和 Python 做后端开发，也用 LangChain 和 LangGraph 搭建 AI 应用。这里记录我的技术学习和项目心得，也分享喜欢的动漫和游戏。
           </p>
           <p class="leading-relaxed mt-2" style="color: var(--blog-text-secondary);">
             工作之余喜欢跑步、看番、打游戏。相信「代码和纸飞机都能飞得很远」。
@@ -31,19 +50,26 @@ import ScrollReveal from '../components/ScrollReveal.astro';
       </div>
     </ScrollReveal>
 
-    <!-- 技能 -->
+    <!-- 技术栈 -->
     <ScrollReveal delay={1}>
       <div class="card p-6 mt-6" style="background: var(--blog-surface); border: 1px solid var(--blog-border); border-radius: var(--blog-radius-xl);">
         <h2 class="text-lg font-bold mb-4 flex items-center gap-2" style="color: var(--blog-text-primary);">
-          <span>🛠</span> 技能
+          <span aria-hidden="true">🛠</span> 我的技术栈
         </h2>
-        <div class="flex gap-2 flex-wrap">
-          {['Java', 'Spring Boot', 'MyBatis', 'MySQL', 'Redis', 'JavaScript', 'TypeScript', 'Astro', 'Tailwind CSS', 'Git', 'Linux'].map((skill) => (
-            <span class="text-sm px-3 py-1.5 rounded-[var(--blog-radius-full)]" style="background: var(--blog-accent-light); color: var(--blog-accent);">
-              {skill}
-            </span>
+        <dl class="space-y-4 text-sm">
+          {techStack.map(({ area, skills }) => (
+            <div class="grid gap-2 sm:grid-cols-[7rem_1fr] sm:items-center">
+              <dt class="font-semibold" style="color: var(--blog-text-secondary);">{area}</dt>
+              <dd class="flex flex-wrap gap-2">
+                {skills.map((skill) => (
+                  <span class="rounded-full px-3 py-1.5 font-medium" style="background: var(--blog-accent-light); color: var(--blog-text-primary);">
+                    {skill}
+                  </span>
+                ))}
+              </dd>
+            </div>
           ))}
-        </div>
+        </dl>
       </div>
     </ScrollReveal>
 
@@ -51,18 +77,32 @@ import ScrollReveal from '../components/ScrollReveal.astro';
     <ScrollReveal delay={2}>
       <div class="card p-6 mt-6" style="background: var(--blog-surface); border: 1px solid var(--blog-border); border-radius: var(--blog-radius-xl);">
         <h2 class="text-lg font-bold mb-4 flex items-center gap-2" style="color: var(--blog-text-primary);">
-          <span>🎌</span> 喜欢的作品
+          <span aria-hidden="true">🎬</span> 喜欢的作品
         </h2>
-        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-          {['作品一', '作品二', '作品三'].map((name) => (
-            <div
-              class="aspect-[3/4] rounded-[var(--blog-radius-lg)] flex flex-col items-center justify-center gap-1 border-2 border-dashed text-sm text-center p-4"
-              style="border-color: var(--blog-border); color: var(--blog-text-tertiary);"
-            >
-              <span class="text-2xl">🎨</span>
-              {name}
-              <span class="text-xs">（放你的图）</span>
-            </div>
+        <div class="grid grid-cols-3 gap-2 sm:gap-4">
+          {favoriteWorks.map(({ title, cover }) => (
+            <figure>
+              <a
+                href={`https://www.agedm.io/search?query=${encodeURIComponent(title)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`在 AGE 动漫搜索《${title}》（新标签页打开）`}
+                class="block rounded-[var(--blog-radius-md)] focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                <img
+                  src={cover.src}
+                  width={cover.width}
+                  height={cover.height}
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                  class="aspect-[7/10] w-full rounded-[var(--blog-radius-md)] object-cover"
+                />
+              </a>
+              <figcaption class="mt-2 text-center text-xs font-semibold sm:text-base" style="color: var(--blog-text-primary);">
+                {title}
+              </figcaption>
+            </figure>
           ))}
         </div>
       </div>
