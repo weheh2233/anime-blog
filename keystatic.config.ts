@@ -35,7 +35,7 @@ export default config({
       }, '⌂ 返回首页'),
     },
     navigation: {
-      内容: ['posts', '---', 'music', 'siteBackgrounds'],
+      内容: ['posts', '---', 'music'],
       设置: ['siteSettings'],
     },
   },
@@ -158,35 +158,6 @@ export default config({
           label: '时长（秒）',
           defaultValue: 0,
           validation: { min: 0 },
-        }),
-        order: fields.number({
-          label: '排序',
-          defaultValue: 0,
-        }),
-        enabled: fields.checkbox({
-          label: '启用',
-          defaultValue: true,
-        }),
-      },
-    }),
-    siteBackgrounds: collection({
-      label: '背景图管理',
-      path: 'src/content/site-backgrounds/*',
-      slugField: 'title',
-      format: 'yaml',
-      columns: ['title', 'enabled', 'order'],
-      schema: {
-        title: fields.slug({
-          name: {
-            label: '名称',
-            validation: { isRequired: true },
-          },
-        }),
-        image: fields.image({
-          label: '背景图',
-          directory: 'public/images/site/backgroundImages/',
-          publicPath: '/images/site/backgroundImages/',
-          validation: { isRequired: true },
         }),
         order: fields.number({
           label: '排序',
