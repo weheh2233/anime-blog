@@ -3,12 +3,16 @@
 import { SITE } from '../consts';
 ---
 
-<section class="guide-intro u205" data-word={SITE.title} aria-labelledby="guide-intro-title">
+<section class="guide-intro u205" aria-labelledby="guide-intro-title">
   <div class="guide-intro__veil" aria-hidden="true"></div>
 
   <div class="guide-intro__content">
     <p class="guide-intro__eyebrow">A QUIET SPACE FOR IDEAS</p>
-    <h1 id="guide-intro-title" class="u205-wd" role="img" aria-label={SITE.title}></h1>
+    <h1 id="guide-intro-title" class="u205-wd" aria-label={SITE.title}>
+      {Array.from(SITE.title).map((ch, i) => (
+        <span class="u205-l" aria-hidden="true" style={{ animationDelay: `-${i * 0.32}s` }}>{ch}</span>
+      ))}
+    </h1>
     <p class="guide-intro__description">{SITE.description}，从这里慢慢开始。</p>
   </div>
 
@@ -20,26 +24,21 @@ import { SITE } from '../consts';
   </a>
 </section>
 
-<script is:inline>
+<script is:inline data-astro-rerun>
   (function () {
     var root = document.currentScript.previousElementSibling;
     if (!root || root.dataset.u205Ready === 'true') return;
     root.dataset.u205Ready = 'true';
 
     var wd = root.querySelector('.u205-wd');
-    var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var WORD = root.getAttribute('data-word') || '代码与纸飞机';
+    var eyebrow = root.querySelector('.guide-intro__eyebrow');
+    var rm = window.matchMedia('(prefers-reduced-motion: reduce)');
     var amp = 34;
     var px = null;
     var raf = 0;
     var SIG = 34;
-    var L = Array.from(WORD).map(function (ch) {
-      var s = document.createElement('span');
-      s.className = 'u205-l';
-      s.textContent = ch;
-      s.setAttribute('aria-hidden', 'true');
-      wd.appendChild(s);
-      return { el: s, x: 0, y: 0, v: 0 };
+    var L = Array.from(wd.querySelectorAll('.u205-l'), function (el) {
+      return { el: el, x: 0, y: 0, v: 0 };
     });
 
     function measure() {
@@ -56,23 +55,26 @@ import { SITE } from '../consts';
       raf = 0;
       if (!root.isConnected) return;
       var moving = false;
+      var highest = 0;
       L.forEach(function (l) {
         var tgt = 0;
         if (px != null) tgt -= amp * g(l.x - px, SIG);
         l.v += (tgt - l.y) * 0.16;
         l.v *= 0.8;
         l.y += l.v;
+        highest = Math.min(highest, l.y);
         if (Math.abs(l.v) > 0.02 || Math.abs(tgt - l.y) > 0.05) moving = true;
         var t = Math.min(1, Math.max(0, -l.y / 50));
         l.el.style.setProperty('--y', l.y.toFixed(2) + 'px');
         l.el.style.setProperty('--sy', (1 + Math.max(-0.08, Math.min(0.14, -l.v * 0.02))).toFixed(3));
         l.el.style.setProperty('--t', t.toFixed(3));
       });
-      if (moving || px != null) raf = requestAnimationFrame(tick);
+      eyebrow.style.setProperty('--lift', (highest * 0.9).toFixed(2) + 'px');
+      if (moving) raf = requestAnimationFrame(tick);
     }
 
     function kick() {
-      if (!raf && !rm) raf = requestAnimationFrame(tick);
+      if (!raf && !rm.matches) raf = requestAnimationFrame(tick);
     }
 
     function local(e) {
@@ -80,17 +82,20 @@ import { SITE } from '../consts';
       return (e.clientX - r.left) * (wd.offsetWidth / (r.width || 1));
     }
 
-    wd.addEventListener('pointermove', function (e) {
-      if (!L[0].x) measure();
+    function lift(e) {
+      if (rm.matches) return;
+      measure();
       px = local(e);
       kick();
-    });
-    wd.addEventListener('pointerleave', function () {
+    }
+    function release() {
       px = null;
       kick();
-    });
-    window.addEventListener('resize', measure, { passive: true });
-    measure();
+    }
+    wd.addEventListener('pointerenter', lift);
+    wd.addEventListener('pointermove', lift);
+    wd.addEventListener('pointerleave', release);
+    wd.addEventListener('pointercancel', release);
   })();
 </script>
 
@@ -163,6 +168,7 @@ import { SITE } from '../consts';
   }
 
   .guide-intro__eyebrow {
+    transform: translateY(var(--lift, 0px));
     margin: 0 0 .9rem;
     color: rgba(229, 241, 247, .72);
     font-size: .7rem;
@@ -183,7 +189,7 @@ import { SITE } from '../consts';
     justify-content: center;
     gap: 1px;
     cursor: default;
-    touch-action: none;
+    touch-action: pan-y pinch-zoom;
     font-size: clamp(2.4rem, 6vw, 5rem);
     letter-spacing: -.03em;
   }
@@ -195,6 +201,13 @@ import { SITE } from '../consts';
     transform: translateY(var(--y, 0px)) scaleY(var(--sy, 1));
     transform-origin: 50% 100%;
     will-change: transform;
+    animation: guide-letter-float 3.6s ease-in-out infinite;
+  }
+
+  /* 独立的 translate 与指针弹跳的 transform 叠加。 */
+  @keyframes guide-letter-float {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -.11em; }
   }
 
   .u205-l::after {
@@ -339,6 +352,17 @@ import { SITE } from '../consts';
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .guide-intro__eyebrow,
+    .u205-l {
+      transform: none;
+    }
+
+    .u205-l {
+      animation: none;
+      --t: 0 !important;
+      --y: 0px !important;
+    }
+
     .guide-intro__veil::before,
     .guide-intro__veil::after,
     .guide-intro__scroll svg {
